@@ -11,6 +11,7 @@ Sister project of [Urinal Protocol](https://github.com/Parasmanithakur/urinal-pr
   - **Levels**: hand-made rooms. Earn a star to unlock the next one.
   - **Rush**: random rooms against a shrinking clock, 3 lives. Fast, good picks score more.
   - **Endless**: unlimited random rooms, 3 lives, no clock.
+- **Random Rush** (button on the main menu): a Rush run where every round is a different place, never the same one twice in a row. It keeps its own best score.
 - Tap a free seat. After you pick, every seat shows its score as a % of the best seat, with the reasons for yours.
 
 ## Run it

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { getPlace } from '../places';
+import { getPlace, PLACES } from '../places';
 import type { Cell, Level, Place } from '../engine/types';
 import { scoreRoom, seatsOf, grade, captionsFor, type Grade, type Scored } from '../engine/score';
 import { randomLevel } from '../engine/generate';
@@ -20,6 +20,8 @@ export interface RunData {
   score: number;
   streak: number;
   door?: boolean;
+  mix?: boolean; // random Rush: every round is a different place
+  last?: string; // the place of the previous round, so a mixed run never repeats it back to back
 }
 
 const rushTime = (round: number) => Math.max(1.2, 5 - 0.35 * (round - 1));
@@ -47,6 +49,10 @@ export class RoundScene extends Phaser.Scene {
 
   create(data: RunData) {
     markOpened(this);
+    if (data.mix) {
+      const pool = PLACES.filter((p) => p.id !== data.last);
+      data = { ...data, placeId: pool[Math.floor(Math.random() * pool.length)].id };
+    }
     this.run = data;
     this.done = false;
     this.sprites.clear();
@@ -235,7 +241,7 @@ export class RoundScene extends Phaser.Scene {
     const gain = timedOut ? 0 : pct + speed;
     const streak = pct >= 95 ? r.streak + 1 : 0;
     const lives = r.lives - (timedOut || pct < 50 ? 1 : 0);
-    const next: RunData = { ...r, round: r.round + 1, score: r.score + gain, streak, lives, door: true };
+    const next: RunData = { ...r, round: r.round + 1, score: r.score + gain, streak, lives, door: true, last: this.place.id };
 
     const chosenPos = this.input.activePointer;
     if (gain > 0 && this.scoreText) {
@@ -252,7 +258,7 @@ export class RoundScene extends Phaser.Scene {
       if (moved) return;
       moved = true;
       if (lives <= 0) {
-        this.scene.start('GameOver', { placeId: this.place.id, mode: r.mode, score: next.score, round: r.round });
+        this.scene.start('GameOver', { placeId: this.place.id, mode: r.mode, score: next.score, round: r.round, mix: r.mix });
       } else {
         fx.doorsClose(this, () => this.scene.restart(next));
       }
